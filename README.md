@@ -1,129 +1,63 @@
- Pediatric Appendicitis Detection
+# Pediatric Appendicitis Detection
 
-This project focuses on detecting appendicitis in children using ultrasound images and tabular data. It combines image-based CNN models and Excel-based prediction models to compare performance and improve diagnosis accuracy.
-
----
-
-## Project Structure
-
-```text
-appendicitis-detection/
-│
-├── README.md
-├── requirements.txt
-├── .gitignore
-├── data/
-│   └── sample_images/           # sample images for demonstration
-├── notebooks/
-│   ├── 01_image_preprocessing.ipynb
-│   ├── 02_excel_prediction_model.ipynb
-│   ├── 03_cnn_imbalanced_dataset.ipynb
-│   └── 04_cnn_weighted_loss.ipynb
-├── results/                     # static results for comparison
-└── images/                      # images for README or presentation
-
-```
-
-
-
-## Notebooks
-```text
-01_image_preprocessing.ipynb – Preprocessing images: cropping, resizing, normalization.
-
-02_excel_prediction_model.ipynb – Prediction model based on Excel/tabular data.
-
-03_cnn_imbalanced_dataset.ipynb – CNN model trained on imbalanced dataset.
-
-04_cnn_weighted_loss.ipynb – CNN model with weighted loss to balance classes.
-
-Note: Run the notebooks in order from 01 → 04.
-
-```
-
-
+Detecting appendicitis in children from **ultrasound images** and **tabular clinical data**, comparing an image-based CNN (ResNet50) with a tabular neural-network model — and documenting what severe class imbalance does to both.
 
 ## Data
-```text
-pictures - 
 
-The data/sample_images/ folder contains a few example ultrasound images for demonstration.
+Public dataset: [Regensburg Pediatric Appendicitis](https://archive.ics.uci.edu/dataset/938/regensburg+pediatric+appendicitis), UCI Machine Learning Repository (DOI: 10.5281/zenodo.7669442) — pediatric patients with suspected appendicitis admitted to Children's Hospital St. Hedwig, Regensburg, Germany (2016–2021), with ultrasound images and tabular laboratory / physical-examination / ultrasound findings.
 
-Full dataset (~2100 images) is not included due to size restrictions.
+- Image classes: `APP` (appendix inflammation) vs. `APP NOT VIZ` (no visible inflammation)
+- The image set is severely imbalanced: roughly 95% of images belong to one class
 
-Preprocessing steps in notebook 01_image_preprocessing.ipynb can be applied to the full dataset.
+## Notebooks
 
-Classes:
+Run in order:
 
-APP – images with appendicitis
-
-APP NOT VIZ – images without visible inflammation
-
-excel data -
-
-In addition, tabular data in a CSV file, containing medical information of healthy patients and patients with appendicitis
-```
-
-
-
-
-
-## Installation
-```text
- Clone the repository:
-
-git clone <YOUR_REPO_URL>
-cd appendicitis-detection
-
-
-Install dependencies:
-
-pip install -r requirements.txt
-
-Make sure you are using Python 3.8+ for compatibility with TensorFlow and other libraries.
-
-Running the Project
-
-Start with 01_image_preprocessing.ipynb to preprocess images.
-
-Then run 02_excel_prediction_model.ipynb to train and evaluate the tabular data model.
-
-Finally, run CNN notebooks 03 and 04 for image-based models.
-
-All notebooks are self-contained and use the sample images in data/sample_images/.
-
-```
-
-
-
+1. `01_image_preprocessing.ipynb` — ultrasound image preprocessing: cropping, resizing, normalization
+2. `02_excel_prediction_model.ipynb` — neural-network model on the tabular clinical data
+3. `03_cnn_imbalanced_dataset.ipynb` — ResNet50 CNN trained on the imbalanced image set
+4. `04_cnn_weighted_loss.ipynb` — ResNet50 CNN with weighted loss to counter the imbalance
 
 ## Results
+
+| Model | Data | Result |
+|---|---|---|
+| Tabular neural network | Clinical/lab variables | **76.2% test accuracy** (F1 0.65) |
+| ResNet50 CNN | Ultrasound images | 95.5% validation accuracy — but **0% accuracy on the no-appendicitis class** |
+| ResNet50 CNN, weighted loss | Ultrasound images | Collapsed to the opposite class (~5% accuracy) |
+
+### The key finding: accuracy lies under class imbalance
+
+The image CNN's headline 95.5% accuracy was meaningless: the model predicted appendicitis for essentially every image, scoring 100% on the majority class and 0% on healthy cases. Adding weighted loss flipped the collapse rather than fixing it. In a clinical setting, a model that never clears a healthy child — or never flags a sick one — is useless regardless of its accuracy.
+
+The tabular model, trained on balanced clinical variables, generalized honestly at 76.2%.
+
+Lessons carried into later projects: always report per-class metrics, check the class distribution before training, and treat a suspiciously high accuracy as a warning sign, not a success.
+
+## Repository structure
+
 ```text
-Some static results from the models are saved in results/:
-
-Example comparison :
-
-
-| model            | dataset             | accuracy |
-|------------------|---------------------|----------|
-| CNN (imbalanced) | Ultrasound images   | 95%      |
-| CNN (weighted)   | Ultrasound images   | 8%       |
-|Excel model       | Tabular data        | 76%      |
-
-Full results and graphs can be generated by running the notebooks.
+├── README.md
+├── requirements.txt
+├── data/
+│   ├── Acute_appendicitis_Study_dataset.csv
+│   ├── Data description.xlsx
+│   └── data_description.md
+└── notebooks/
+    ├── 01_image_preprocessing.ipynb
+    ├── 02_excel_prediction_model.ipynb
+    ├── 03_cnn_imbalanced_dataset.ipynb
+    └── 04_cnn_weighted_loss.ipynb
 ```
 
+## Setup
 
-
-
-## Images
-```text
-Some example images are stored in images/:
-
-
-Example of an ultrasound image used in the project.
+```bash
+pip install -r requirements.txt
 ```
 
+Python 3.8+ with TensorFlow. Run the notebooks in order, 01 → 04.
 
+## Author
 
-
-
+Noa Galanti
